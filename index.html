@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>후쿠오카 3박 4일 먹방·온천 일정표 (2027.01.18~01.21)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --text:#1b2430; --muted:#5f6c7b; --border:#e5e9f0; --d1:#2563eb; --d2:#e11d48; --d3:#059669; --d4:#7c3aed; --hotel:#d97706; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; padding-bottom:64px; }
+    header { background:linear-gradient(135deg,#0f172a 0%,#1e293b 55%,#334155 100%); color:#fff; padding:36px 20px 32px; }
+    .container { max-width:1120px; margin:0 auto; padding:0 18px; }
+    .hero-badge { display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.22); padding:4px 12px; border-radius:999px; font-size:13px; font-weight:600; margin-bottom:10px; }
+    h1 { font-size:28px; font-weight:800; letter-spacing:-0.02em; margin-bottom:6px; }
+    .hero-sub { color:#cbd5e1; font-size:14.5px; }
+    .hero-stats { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+    .stat-pill { background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.16); border-radius:12px; padding:10px 14px; min-width:140px; }
+    .stat-pill .label { font-size:11.5px; color:#94a3b8; display:block; }
+    .stat-pill .val { font-size:15px; font-weight:700; color:#fff; }
+    section { margin-top:28px; }
+    .sec-title { font-size:20px; font-weight:800; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+    .map-wrapper { background:var(--card); border:1px solid var(--border); border-radius:18px; overflow:hidden; box-shadow:0 6px 20px rgba(15,23,42,0.05); }
+    .map-controls { display:flex; flex-wrap:wrap; gap:8px; padding:14px 16px; border-bottom:1px solid var(--border); background:#fcfcfd; align-items:center; }
+    .day-btn { border:1px solid var(--border); background:#fff; color:var(--text); padding:7px 14px; border-radius:999px; font-size:13.5px; font-weight:600; cursor:pointer; transition:all .15s ease; font-family:inherit; }
+    .day-btn:hover { background:#f1f5f9; }
+    .day-btn.active[data-day="all"] { background:#0f172a; color:#fff; border-color:#0f172a; }
+    .day-btn.active[data-day="1"] { background:var(--d1); color:#fff; border-color:var(--d1); }
+    .day-btn.active[data-day="2"] { background:var(--d2); color:#fff; border-color:var(--d2); }
+    .day-btn.active[data-day="3"] { background:var(--d3); color:#fff; border-color:var(--d3); }
+    .day-btn.active[data-day="4"] { background:var(--d4); color:#fff; border-color:var(--d4); }
+    .map-hint { margin-left:auto; font-size:12.5px; color:var(--muted); }
+    #map { width:100%; height:460px; z-index:1; }
+    .day-section { margin-top:26px; }
+    .day-header { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; padding-bottom:8px; border-bottom:2px solid var(--border); }
+    .day-dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; }
+    .day-header h3 { font-size:18px; font-weight:800; }
+    .day-header span { font-size:13.5px; color:var(--muted); font-weight:500; }
+    .cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
+    .spot-card { background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden; box-shadow:0 4px 14px rgba(15,23,42,0.04); display:flex; flex-direction:column; transition:transform .16s ease,box-shadow .16s ease; }
+    .spot-card:hover { transform:translateY(-2px); box-shadow:0 10px 24px rgba(15,23,42,0.08); }
+    .card-img-wrap { position:relative; height:185px; background:#e2e8f0; overflow:hidden; }
+    .card-img-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
+    .card-badge { position:absolute; top:12px; left:12px; color:#fff; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; box-shadow:0 2px 8px rgba(0,0,0,0.25); }
+    .card-order { position:absolute; top:12px; right:12px; width:28px; height:28px; border-radius:50%; background:rgba(15,23,42,0.85); color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; }
+    .card-body { padding:16px; display:flex; flex-direction:column; flex:1; gap:8px; }
+    .card-time { font-size:12.5px; font-weight:700; color:var(--muted); }
+    .card-title { font-size:17px; font-weight:800; line-height:1.3; }
+    .card-jp { font-size:12.5px; color:var(--muted); margin-top:-4px; }
+    .info-box { background:#f8fafc; border:1px solid #edf2f7; border-radius:10px; padding:10px 12px; font-size:13px; }
+    .info-row { margin-bottom:4px; }
+    .info-row:last-child { margin-bottom:0; }
+    .info-label { font-weight:700; color:#334155; margin-right:4px; }
+    .card-tip { font-size:13px; color:#475569; background:#fffbeb; border-left:3px solid #f59e0b; padding:8px 10px; border-radius:0 8px 8px 0; }
+    .card-actions { margin-top:auto; padding-top:8px; display:flex; flex-wrap:wrap; gap:8px; }
+    .btn-sm { font-size:12.5px; font-weight:700; padding:7px 12px; border-radius:8px; text-decoration:none; cursor:pointer; border:1px solid var(--border); background:#fff; color:var(--text); font-family:inherit; }
+    .btn-sm:hover { background:#f1f5f9; }
+    .btn-primary { background:#0f172a; color:#fff; border-color:#0f172a; }
+    .btn-primary:hover { background:#1e293b; }
+    .btn-reserve { background:#e11d48; color:#fff; border-color:#e11d48; }
+    .btn-reserve:hover { background:#be123c; }
+    .two-col { display:grid; grid-template-columns:1.2fr 1fr; gap:18px; }
+    @media (max-width:820px) { .two-col { grid-template-columns:1fr; } #map { height:360px; } .map-hint { display:none; } }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; box-shadow:0 4px 14px rgba(15,23,42,0.04); }
+    table { width:100%; border-collapse:collapse; font-size:13.5px; }
+    th,td { padding:10px 8px; border-bottom:1px solid var(--border); text-align:left; }
+    th { color:var(--muted); font-weight:700; font-size:12.5px; }
+    td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; }
+    tr.total-row td { font-weight:800; font-size:15px; border-top:2px solid #0f172a; border-bottom:none; color:#0f172a; }
+    .check-list { list-style:none; display:flex; flex-direction:column; gap:10px; }
+    .check-item { display:flex; align-items:flex-start; gap:10px; font-size:13.5px; padding:8px 10px; border-radius:10px; background:#f8fafc; border:1px solid #edf2f7; }
+    .check-item input { margin-top:3px; width:16px; height:16px; cursor:pointer; }
+    .check-item.done { opacity:.55; text-decoration:line-through; }
+    .custom-pin { width:30px; height:30px; border-radius:50%; color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; border:2.5px solid #fff; box-shadow:0 3px 8px rgba(0,0,0,0.35); }
+    .popup-card { width:230px; font-family:'Noto Sans KR',sans-serif; }
+    .popup-card img { width:100%; height:115px; object-fit:cover; border-radius:8px; margin-bottom:8px; }
+    .popup-card h4 { font-size:14.5px; font-weight:800; margin-bottom:3px; }
+    .popup-card p { font-size:12px; color:#475569; margin:3px 0; }
+    .popup-card a { display:inline-block; margin-top:6px; font-size:12px; font-weight:700; color:#2563eb; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <span class="hero-badge">2027.01.18 (월) 오전 도착 ~ 01.21 (목) 오전 귀국 · 3인 3박 4일</span>
+      <h1>후쿠오카 먹방 · 온천 여행 일정표</h1>
+      <p class="hero-sub">숙소: 호텔 몬테 에르마나 후쿠오카 · 하카타 우오가시(스시) · 와카바 텐진 본점 · 니쿠이치 야쿠인점 반영</p>
+      <div class="hero-stats">
+        <div class="stat-pill"><span class="label">1인 예상 총액</span><span class="val">약 81.6만 원</span></div>
+        <div class="stat-pill"><span class="label">숙소 (3인 3박)</span><span class="val">약 54.3만 원 (세금 포함)</span></div>
+        <div class="stat-pill"><span class="label">1인 예상 식비</span><span class="val">약 24,700엔 (23.5만 원)</span></div>
+        <div class="stat-pill"><span class="label">핵심 권역</span><span class="val">1일 하카타 · 2일 북부/온천 · 3일 텐진/야쿠인</span></div>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <section>
+      <h2 class="sec-title">지도 동선 보기</h2>
+      <div class="map-wrapper">
+        <div class="map-controls">
+          <button class="day-btn active" data-day="all">전체 동선</button>
+          <button class="day-btn" data-day="1">1일차 (월 · 우오가시/하카타/모츠나베)</button>
+          <button class="day-btn" data-day="2">2일차 (화 · 라멘/온천/무사시자)</button>
+          <button class="day-btn" data-day="3">3일차 (수 · 와카바 본점/텐진/니쿠이치)</button>
+          <button class="day-btn" data-day="4">4일차 (목 · 오전 귀국)</button>
+          <span class="map-hint">아래 카드에서 '지도에서 보기'를 누르면 해당 위치로 이동해요</span>
+        </div>
+        <div id="map"></div>
+      </div>
+    </section>
+    <section id="itinerary-root"></section>
+    <section class="two-col">
+      <div class="panel">
+        <h2 class="sec-title" style="margin-bottom:10px;">예산 요약 (100엔 = 950원 기준)</h2>
+        <table>
+          <thead><tr><th>항목</th><th class="num">1인</th><th class="num">3인 합계</th></tr></thead>
+          <tbody>
+            <tr><td>인천 왕복 항공권 (수하물 포함 목표)</td><td class="num">300,000원</td><td class="num">900,000원</td></tr>
+            <tr><td>몬테 에르마나 3박 + 숙박세 1,800엔</td><td class="num">181,000원</td><td class="num">543,000원</td></tr>
+            <tr><td>식비 (저녁 3끼 · 점심 3끼 · 간식)</td><td class="num">235,000원</td><td class="num">705,000원</td></tr>
+            <tr><td>교통 · 여행자보험 · eSIM</td><td class="num">50,000원</td><td class="num">150,000원</td></tr>
+            <tr><td>나미하노유 온천 · 예비비</td><td class="num">50,000원</td><td class="num">150,000원</td></tr>
+            <tr class="total-row"><td>합계 (목표 90만 원 대비 약 8.4만 원 여유)</td><td class="num">816,000원</td><td class="num">2,448,000원</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h2 class="sec-title" style="margin-bottom:10px;">출발 전 체크리스트</h2>
+        <ul class="check-list" id="checklist">
+          <li class="check-item"><input type="checkbox" data-key="v3_c1"><span><strong>니쿠이치 야쿠인점</strong> TableCheck 3일차(수) 저녁 예약</span></li>
+          <li class="check-item"><input type="checkbox" data-key="v3_c2"><span><strong>스미게키죠 무사시자</strong> 전화 예약 또는 1일차 저녁 숙소 옆 현장 예약</span></li>
+          <li class="check-item"><input type="checkbox" data-key="v3_c3"><span><strong>겐키 잇빠이!!</strong> 2일차 출발 전 공식 X(트위터) 당일 영업 확인</span></li>
+          <li class="check-item"><input type="checkbox" data-key="v3_c4"><span><strong>현금 준비</strong> (겐키 잇빠이 라멘, 로피아 마트, 숙박세 등)</span></li>
+          <li class="check-item"><input type="checkbox" data-key="v3_c5"><span><strong>나미하노유</strong> 전세탕 이용 시 2일차 오후 일찍 접수 (최종 21:00)</span></li>
+          <li class="check-item"><input type="checkbox" data-key="v3_c6"><span><strong>한큐 백화점</strong> 여권 지참 (1층 5% 외국인 게스트 쿠폰 + 면세)</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <script>
+    const SPOTS = [
+      {id:"hotel",day:0,order:"H",time:"베이스 캠프",category:"숙소",name:"호텔 몬테 에르마나 후쿠오카",jp_name:"ホテルモンテエルマーナ福岡",lat:33.5852143,lng:130.4050977,address:"3-4-24 Watanabedori, Chuo Ward, Fukuoka",hours:"체크인 15:00 / 체크아웃 11:00 (체크인 전 짐 보관 가능)",menu:"3인룸 (싱글 침대 3개, 22㎡, 금연)",price:"3박 약 52.6만 원 + 숙박세 약 1.7만 원 (1인 약 18.1만 원)",tip:"와타나베도리역 도보 1분. 무사시자 도보 5분, 니쿠이치 야쿠인점 도보 10분, 하카타역 지하철 2정거장.",img:"https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/69f59cc6-2c71-5e23-999e-e60dd942451d/7cf24867-08c1-5cd1-9e59-d7b5266921ad.jpg",map_url:"https://www.google.com/maps/search/?api=1&query=Hotel+Monte+Hermana+Fukuoka",reserve_url:""},
+      {id:"d1_uogashi",day:1,order:"1",time:"1일차 점심 (11:30~12:40)",category:"점심 · 회전초밥",name:"하카타 우오가시 (하카타 1번가)",jp_name:"博多魚がし 博多1番街店",lat:33.5904502,lng:130.4198612,address:"하카타역 지하 1층(1번가) 직결",hours:"11:00 - 21:30",menu:"제철 등푸른생선(전갱이·정어리), 장어(아나고) 한 마리 초밥, 참치 뱃살",price:"접시당 약 370엔~ / 1인 배부르게 약 2,500~3,000엔",tip:"오전 도착 후 하카타역 코인라커에 캐리어를 맡기고 바로 내려가 첫 끼로 먹기 딱 좋음. QR 주문 방식.",img:"https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/f5466fff-fd14-5efe-b9dc-aba5e8b94a7c/3cb6702e-a60b-588a-b559-47be6129bbf8.jpg",map_url:"https://www.google.com/maps/search/?api=1&query=Hakata+Uogashi+Hakata+Station",reserve_url:""},
+      {id:"d1_shopping",day:1,order:"2",time:"1일차 오후 (13:00~17:30)",category:"쇼핑 · 간식",name:"하카타역 쇼핑 타운 (요도바시 · 아뮤플라자 · 한큐)",jp_name:"ヨドバシ博多 / アミュプラザ博多 / 博多阪急",lat:33.5883051,lng:130.4216938,address:"하카타역 중앙·치쿠시구치 일대",hours:"요도바시 09:30-22:00 / 아뮤·한큐 10:00-20:00",menu:"요도바시(PC·음향·GU·로피아), 아뮤(닌텐도·포켓몬), 한큐 식품관, 이몬네 모찌 젤라또",price:"간식·커피 약 1,000~1,500엔 (쇼핑 별도)",tip:"첫날 오후에 하카타역 실내 쇼핑몰을 몰아서 구경. 한큐 1층 안내데스크에서 여권 제시 시 외국인 5% 할인 쿠폰 발급.",img:"https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/74387a37-8054-5252-8b92-7f244f2a031b/6257f57e-c7ae-5b04-976a-b25dd14886af.jpg",map_url:"https://www.google.com/maps/search/?api=1&query=Yodobashi+Camera+Hakata",reserve_url:""},
+      {id:"d1_ooyama",day:1,order:"3",time:"1일차 저녁 (18:30~20:30)",category:"저녁 · 모츠나베",name:"오오야마 KITTE 하카타",jp_name:"博多もつ鍋おおやま KITTE博多",lat:33.5889718,lng:130.4193965,address:"KITTE 하카타 9F (하카타역 직결)",hours:"11:00 - 23:00 (L.O. 22:30)",menu:"된장(미소) 모츠나베 단품 / 돈타쿠 세트(짬뽕면 포함)",price:"단품 1인 2,398엔 / 돈타쿠 세트 3,600엔 (음료·자리세 포함 약 4,700엔)",tip:"쇼핑 마치고 바로 저녁 먹고, 하카타역에서 와타나베도리역 2정거장 이동해 체크인하면 첫날 동선 완벽!",img:"https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/234f3a99-66f3-5851-9e48-6e56b8519ca6/3d6fa026-db78-5b8e-8544-8658236aba1d.jpg",map_url:"https://www.google.com/maps/search/?api=1&query=Hakata+Motsunabe+Ooyama+KITTE+Hakata",reserve_url:"https://www.tablecheck.com/ja/motu-ooyama-hakata-kitte9f"},
+      {id:"d2_genki",day:2,order:"1",time:"2일차 점심 (11:30~12:30)",category:"점심 · 라멘",name:"하카타 겐키 잇빠이!!",jp_name:"博多元気一杯!!",lat:33.600831,lng:130.4073443,address:"4-31-1 Shimogofukumachi, Hakata Ward (고후쿠마치역 도보 5분)",hours:"11:00 - 20:00 (L.O. 19:30, 부정기 휴무·육수 소진 시 마감)",menu:"진한 크리미 돈코츠 라멘 + 카에다마(면 추가)",price:"라멘 약 1,000엔 (현금 준비 권장)",tip:"간판 없음! 문 앞 파란 양동이가 영업 표시. 출발 전 공식 X(트위터)로 당일 영업 여부 꼭 확인.",img:"https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/40397be9-0313-51de-8b0d-006a9c247f9f/16c6a638-6f23-5b33-9963-ae60ce0983db.jpg",map_url:"https://www.google.com/maps/search/?api=1&query=Hakata+Genki+Ippai+Fukuoka",reserve_url:""},
+      {id:"d2_namiha",day:2,order:"2",time:"2일차 오후 (14:00~16:30)",category:"온천 · 휴식",name:"미나토 온천 나미하노유",jp_name:"みなと温泉 波葉の湯",lat:33.604023,lng:130.3987274,address:"베이사이드 플레이스 하카타 (겐키 잇빠이에서 도보 약 12분)",hours:"10:00 - 23:00 (전세탕 최종 접수 21:00)",menu:"천연온천 노천 대욕장 / 프라이빗 전세탕(가족탕)",price:"평일 대욕장 1,150엔 / 전세탕 90분 1실 3,900엔(3인 시 1인 1,300엔)",tip:"지하 800m 천연온천. 전세탕은 당일 현장 선착순 접수라 라멘 먹고 바로 넘어가면 여유롭게 이용 가능.",img:"https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/eeeffcfb-5ac0-5b68-b073-00d4c1a6fd8d/77cbba16-45a4-5bd8-9698-6a76fef1cc0f.jpg",map_url:"https://www.google.com/maps/search/?api=1&query=Namiha+no+Yu+Fukuoka",reserve_url:""},
+      {id:"d2_musashiza",day:2,order:"3",time:"2일차 저녁 (19:00~21:30)",category:"저녁 · 화로구이",name:"스미게키죠 무사시자",jp_name:"すみ劇場 むさし坐",lat:33.5877896,lng:130.403946,address:"5-5-12 Watanabedori, Chuo Ward (숙소에서 도보 5분)",hours:"16:00 - 24:00 (L.O. 23:30)",menu:"원시 화로구이 대토로 정어리(大とろいわし), 야키토리 꼬치, 고마칸파치",price:"정어리구이 약 1,280~1,408엔 / 1인 식사+술 약 5,000~6,000엔",tip:"전화 또는 현장 방문 예약만 가능. 1일차 저녁 숙소 체크인 후 도보 5분 거리니 들러서 2일차 자리를 잡아두면 안전!",img:"https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/969ac515-9b33-5e9b-9ac2-8cdc0befe1fc/5102f29a-4adb-5e60-bd4d-be7a1cb57dd3.jpg",map_url:"https://www.google.com/maps/search/?api=1&query=Sumi+Gekijo+Musashiza+Fukuoka",reserve_url:""},
+      {id:"d3_wakaba",day:3,order:"1",time:"3일차 점심 (11:00~12:20)",category:"점심 · 돈카츠",name:"돈카츠 와카바 텐진 본점",jp_name:"とんかつ わか葉 天神本店",lat:33.5925574,lng:130.4021945,address:"1-15-36 Tenjin, Chuo Ward (숙소에서 도보 약 10분)",hours:"10:30 - 14:30 / 17:00 - 20:45",menu:"저온조리 카츠타마동(가츠동), 로스카츠 정식, 옥수수 드레싱 샐러드",price:"카츠타마동 약 1,300엔 / 로스카츠 정식 약 1,900엔",tip:"1일차에 하카타 우오가시를 넣으면서 와카바를 본점(텐진)으로 배치! 저온조리라 조리시간 20~30분 여유 있게 방문.",img:"https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/2e540579-04f9-5d98-a0e6-e1698cb1baee/5a385c3f-f59b-5245-be59-e2edd0be65a5.jpg",map_url:"https://www.google.com/maps/search/?api=1&query=Tonkatsu+Wakaba+Tenjin+Fukuoka",reserve_url:""},
+      {id:"d3_tenjin",day:3,order:"2",time:"3일차 오후 (12:40~17:30)",category:"쇼핑 · 디저트",name:"텐진 지하상가 · 다이묘 거리",jp_name:"天神地下街 / 大名エリア",lat:33.5913757,lng:130.3988893,address:"텐진 지하상가 및 다이묘 일대 (와카바 텐진 본점에서 도보 5분)",hours:"10:00 - 20:00 (매장별 상이)",menu:"링고 애플파이, Mei Cafe(딸기 크레페) 또는 카페 스탠드 10.8(수플레 팬케이크)",price:"디저트·커피 약 1,000~1,500엔",tip:"와카바 본점 바로 옆 텐진 지하상가·다이묘 구경 후 야쿠인 방향으로 걸어 내려가면 동선이 완벽하게 이어짐.",img:"https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/53feff87-9777-5240-9506-5f4fa71715a6/7f5fb884-5c9b-5e59-a063-1e7b0f4303b0.jpg",map_url:"https://www.google.com/maps/search/?api=1&query=Tenjin+Underground+Mall+Fukuoka",reserve_url:""},
+      {id:"d3_nikuichi",day:3,order:"3",time:"3일차 저녁 (18:30~20:30)",category:"저녁 · 야키니쿠",name:"니쿠이치 야쿠인점",jp_name:"薬院焼肉NIKUICHI",lat:33.5812387,lng:130.3988274,address:"3-16-34 Yakuin, Chuo Ward (몬테 에르마나 도보 약 10분)",hours:"16:00 - 24:00 (L.O. 23:30)",menu:"흑모와규 특선 7종 모둠(2~3인), 김치 모둠, 돌솥밥·냉면",price:"특선 7종 모둠 4,708엔 / 1인 식사+음료 약 4,500~5,000엔",tip:"무연 가스 로스터라 쾌적하고 냄새가 덜 뱀. TableCheck 예약 필수! 마지막 밤 식사 후 걸어서 10분이면 숙소 도착.",img:"https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/264e9c90-f5ed-5f17-a209-19132627b35b/be3cb5c8-c8dd-5b68-b0b0-6acdaad83031.jpg",map_url:"https://www.google.com/maps/search/?api=1&query=Yakiniku+Nikuichi+Yakuin",reserve_url:"https://www.tablecheck.com/yakiniku-nikuichi/reserve"},
+      {id:"d4_airport",day:4,order:"1",time:"4일차 오전 (출국)",category:"귀국 · 공항",name:"후쿠오카 국제공항",jp_name:"福岡空港 国際線ターミナル",lat:33.5859,lng:130.4507,address:"하카타구 아오키 739",hours:"출발 2시간 30분 전 도착 권장",menu:"출국 전 편의점 간단 조식 / 공항 면세 쇼핑",price:"3인 택시 이용 시 약 2,000~2,500엔 (1인 약 7~8천 원)",tip:"오전 비행기 + 3인 캐리어 조합이라 호텔 앞에서 바로 택시 타고 국제선 터미널로 이동하는 게 가장 편함.",img:"https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/968f4ca8-12c0-5cba-8772-b25796c73e0e/6257f57e-c7ae-5b04-976a-b25dd14886af.jpg",map_url:"https://www.google.com/maps/search/?api=1&query=Fukuoka+Airport+International+Terminal",reserve_url:""}
+    ];
+    const ROUTES = {
+      1:[[33.5859,130.4507],[33.5904502,130.4198612],[33.5883051,130.4216938],[33.5889718,130.4193965],[33.5852143,130.4050977]],
+      2:[[33.5852143,130.4050977],[33.600831,130.4073443],[33.604023,130.3987274],[33.5877896,130.403946],[33.5852143,130.4050977]],
+      3:[[33.5852143,130.4050977],[33.5925574,130.4021945],[33.5913757,130.3988893],[33.5812387,130.3988274],[33.5852143,130.4050977]],
+      4:[[33.5852143,130.4050977],[33.5859,130.4507]]
+    };
+    const DAY_META = {
+      0:{title:"확정 숙소 (베이스 캠프)",sub:"와타나베도리역 도보 1분 · 모든 저녁 식사 도보·2정거장권",color:"#d97706"},
+      1:{title:"1일차 · 1월 18일 (월)",sub:"오전 도착 → 하카타 우오가시(초밥) → 하카타역 쇼핑 → 오오야마 모츠나베 → 체크인",color:"#2563eb"},
+      2:{title:"2일차 · 1월 19일 (화)",sub:"겐키 잇빠이 라멘 → 나미하노유 온천 → 무사시자 화로구이",color:"#e11d48"},
+      3:{title:"3일차 · 1월 20일 (수)",sub:"돈카츠 와카바 텐진 본점 → 텐진·다이묘 쇼핑/디저트 → 니쿠이치 야쿠인점",color:"#059669"},
+      4:{title:"4일차 · 1월 21일 (목)",sub:"오전 체크아웃 → 택시로 후쿠오카 국제공항 출국",color:"#7c3aed"}
+    };
+    const map = L.map('map',{scrollWheelZoom:false}).setView([33.591,130.412],14);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:19}).addTo(map);
+    const markers = {};
+    const dayLayers = {1:L.layerGroup(),2:L.layerGroup(),3:L.layerGroup(),4:L.layerGroup()};
+    const hotelLayer = L.layerGroup().addTo(map);
+    function makeIcon(label,color){return L.divIcon({className:'',html:`<div class="custom-pin" style="background:${color}">${label}</div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-14]});}
+    SPOTS.forEach(s=>{
+      const m=L.marker([s.lat,s.lng],{icon:makeIcon(s.order,DAY_META[s.day].color)});
+      m.bindPopup(`<div class="popup-card"><img src="${s.img}" alt="${s.name}" onerror="this.style.display='none'"/><h4>${s.name}</h4><p><strong>대표:</strong> ${s.menu}</p><p><strong>가격:</strong> ${s.price}</p><p><strong>시간:</strong> ${s.hours}</p><a href="${s.map_url}" target="_blank" rel="noopener">구글 지도 열기 →</a></div>`);
+      markers[s.id]=m;
+      if(s.day===0) m.addTo(hotelLayer); else m.addTo(dayLayers[s.day]);
+    });
+    Object.entries(ROUTES).forEach(([day,coords])=>{
+      const d=Number(day);
+      L.polyline(coords,{color:DAY_META[d].color,weight:4,opacity:.78,dashArray:d===4?'6, 8':null}).addTo(dayLayers[d]);
+    });
+    function showDay(day){
+      [1,2,3,4].forEach(d=>{ if(day==='all'||Number(day)===d) dayLayers[d].addTo(map); else map.removeLayer(dayLayers[d]); });
+      const b=[];
+      SPOTS.forEach(s=>{ if(day==='all'||s.day===0||s.day===Number(day)) b.push([s.lat,s.lng]); });
+      if(b.length) map.fitBounds(b,{padding:[36,36],maxZoom:15});
+    }
+    showDay('all');
+    document.querySelectorAll('.day-btn').forEach(btn=>btn.addEventListener('click',()=>{
+      document.querySelectorAll('.day-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active'); showDay(btn.dataset.day);
+    }));
+    function focusSpot(id,day){
+      const btn=document.querySelector(`.day-btn[data-day="${day===0?'all':day}"]`);
+      if(btn) btn.click();
+      const s=SPOTS.find(x=>x.id===id);
+      if(s&&markers[id]){ map.setView([s.lat,s.lng],16,{animate:true}); markers[id].openPopup(); document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'}); }
+    }
+    const root=document.getElementById('itinerary-root');
+    [0,1,2,3,4].forEach(day=>{
+      const items=SPOTS.filter(s=>s.day===day); if(!items.length) return;
+      const meta=DAY_META[day];
+      const sec=document.createElement('div'); sec.className='day-section';
+      sec.innerHTML=`<div class="day-header"><span class="day-dot" style="background:${meta.color}"></span><h3>${meta.title}</h3><span>${meta.sub}</span></div><div class="cards-grid">${items.map(s=>`<article class="spot-card"><div class="card-img-wrap"><img src="${s.img}" alt="${s.name}" loading="lazy" onerror="this.src='https://placehold.co/600x400?text=Fukuoka'"/><span class="card-badge" style="background:${meta.color}">${s.category}</span><span class="card-order">${s.order}</span></div><div class="card-body"><div class="card-time">${s.time}</div><div class="card-title">${s.name}</div><div class="card-jp">${s.jp_name}</div><div class="info-box"><div class="info-row"><span class="info-label">대표:</span>${s.menu}</div><div class="info-row"><span class="info-label">가격:</span>${s.price}</div><div class="info-row"><span class="info-label">시간:</span>${s.hours}</div><div class="info-row"><span class="info-label">위치:</span>${s.address}</div></div><div class="card-tip">${s.tip}</div><div class="card-actions"><button class="btn-sm btn-primary" onclick="focusSpot('${s.id}',${s.day})">지도에서 보기</button><a class="btn-sm" href="${s.map_url}" target="_blank" rel="noopener">구글 지도</a>${s.reserve_url?`<a class="btn-sm btn-reserve" href="${s.reserve_url}" target="_blank" rel="noopener">예약하기</a>`:''}</div></div></article>`).join('')}</div>`;
+      root.appendChild(sec);
+    });
+    document.querySelectorAll('#checklist input[type="checkbox"]').forEach(cb=>{
+      const k='fuk2027_'+cb.dataset.key;
+      if(localStorage.getItem(k)==='1'){cb.checked=true;cb.closest('.check-item').classList.add('done');}
+      cb.addEventListener('change',()=>{localStorage.setItem(k,cb.checked?'1':'0');cb.closest('.check-item').classList.toggle('done',cb.checked);});
+    });
+  </script>
+</body>
+</html>
